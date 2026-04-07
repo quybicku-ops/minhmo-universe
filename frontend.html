@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minh Mỡ Airline ✈️ – Trạm Dừng Chân Của Kẻ Độc Thân</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #fff0f3;
+            --text-color: #780000;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --primary: #ffb3c1;
+            --secondary: #ff8fa3;
+            --accent: #c1121f;
+            --radius: 20px;
+        }
+
+        body.dark-mode {
+            --bg-color: #03071e;
+            --text-color: #ffb3c1;
+            --card-bg: rgba(55, 6, 23, 0.85);
+            --primary: #6a040f;
+            --secondary: #9d0208;
+            --accent: #ff8fa3;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        body {
+            background: var(--bg-color);
+            background-image: radial-gradient(var(--primary) 2px, transparent 2px);
+            background-size: 40px 40px;
+            color: var(--text-color);
+            cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' style='font-size:24px'><text y='20'>✈️</text></svg>"), auto;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .click-effect {
+            position: fixed;
+            pointer-events: none;
+            font-size: 24px;
+            animation: floatUp 1s ease-out forwards;
+            z-index: 9999;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-50px) scale(1.5); opacity: 0; }
+        }
+
+        nav {
+            background: var(--card-bg);
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        button {
+            border: none;
+            background: var(--primary);
+            color: var(--text-color);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 16px;
+            cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' style='font-size:24px'><text y='20'>💅</text></svg>"), pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px) scale(1.05);
+            background: var(--secondary);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            flex-grow: 1;
+            width: 100%;
+        }
+
+        .tab-content {
+            display: none;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Profile */
+        .profile-header { text-align: center; margin-bottom: 20px; }
+        .avatar {
+            width: 160px;
+            height: 160px;
+            background: var(--secondary);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 70px;
+            box-shadow: 0 8px 20px rgba(193, 18, 31, 0.3);
+            margin-bottom: 15px;
+            cursor: pointer;
+            user-select: none;
+            border: 4px dashed var(--accent);
+        }
+        .countdown {
+            font-size: 1.2em;
+            color: white;
+            background: var(--accent);
+            font-weight: bold;
+            margin: 15px 0;
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            box-shadow: 0 4px 10px rgba(193, 18, 31, 0.4);
+        }
+        .info-card {
+            background: rgba(255,255,255,0.6);
+            padding: 15px;
+            border-radius: 15px;
+            margin: 10px 0;
+            cursor: pointer;
+            border-left: 5px solid var(--accent);
+            transition: 0.2s;
+        }
+        .info-card:hover { background: var(--primary); transform: translateX(5px); }
+
+        /* Games */
+        canvas {
+            background: #fff;
+            border-radius: 15px;
+            border: 3px solid var(--primary);
+            width: 100%;
+            max-width: 400px;
+            display: block;
+            margin: 0 auto;
+        }
+        .game-controls { text-align: center; margin-top: 10px; }
+        .quiz-option { display: block; width: 100%; text-align: left; margin: 8px 0; }
+
+        /* Chat */
+        .chat-box {
+            height: 380px;
+            overflow-y: auto;
+            border: 3px solid var(--primary);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: rgba(255,255,255,0.5);
+        }
+        .msg { max-width: 75%; padding: 12px 18px; border-radius: 20px; line-height: 1.5; font-weight: 600; }
+        .msg.user { background: var(--secondary); color: white; align-self: flex-end; border-bottom-right-radius: 5px; }
+        .msg.minh { background: white; border: 2px solid var(--primary); align-self: flex-start; border-bottom-left-radius: 5px; color: var(--text-color); }
+        .input-group { display: flex; gap: 10px; }
+        .input-group input {
+            flex-grow: 1; padding: 12px 20px; border-radius: 20px;
+            border: 2px solid var(--secondary); outline: none; background: white;
+            font-weight: 600; color: var(--text-color);
+        }
+
+        /* Tools */
+        .tools-bar {
+            position: fixed; bottom: 20px; right: 20px;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .mood-box {
+            background: var(--card-bg); padding: 10px; border-radius: 20px;
+            display: flex; gap: 5px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border: 2px solid var(--primary);
+        }
+        .mood-btn { padding: 5px 10px; font-size: 20px; border-radius: 50%; background: transparent; }
+        .mood-btn.active { background: var(--secondary); }
+        
+        .toast {
+            position: fixed; bottom: -50px; left: 50%; transform: translateX(-50%);
+            background: var(--text-color); color: var(--bg-color);
+            padding: 12px 24px; border-radius: 20px; transition: 0.3s;
+            z-index: 1000; font-weight: bold;
+        }
+        .toast.show { bottom: 20px; }
+
+        h1, h2, h3 { color: var(--accent); margin-bottom: 15px; text-transform: uppercase; }
+        hr { border: 1px dashed var(--secondary); margin: 20px 0; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <button onclick="switchTab('home')">🏠 Trang chủ</button>
+        <button onclick="switchTab('profile')">💅 In tư</button>
+        <button onclick="switchTab('games')">💸 Giải trí</button>
+        <button onclick="switchTab('chat')">💬 Mỏ hỗn AI</button>
+    </nav>
+
+    <div class="container">
+        <div id="home" class="tab-content active">
+            <h1 style="text-align:center; font-size: 2em;">Welcome to Minh Mỡ's Era 💅✨</h1>
+            <p style="text-align:center; font-size: 1.2em; font-weight: 600;">Nơi đếm tiền mỏi tay và chuẩn bị xách vali đi Mỹ 🇺🇸</p>
+            <div style="text-align:center; margin-top:30px;">
+                <img src="https://media.giphy.com/media/l0Ex6kAKAoFRsFh6M/giphy.gif" alt="Money Rain" style="border-radius:20px; max-width: 100%; border: 4px solid var(--primary);">
+            </div>
+        </div>
+
+        <div id="profile" class="tab-content">
+            <div class="profile-header">
+                <div class="avatar" id="avatarBtn">👱‍♀️💰</div>
+                <h2>Nguyễn Phương Minh</h2>
+                <div class="countdown" id="usaCountdown">Loading vé máy bay đi Mỹ... ✈️</div>
+            </div>
+            
+            <div class="info-card" onclick="showToast('Eo ơi mỡ đâu mà mỡ! 😡')">
+                <strong>Biệt danh:</strong> Minh Mỡ 🐷
+            </div>
+            <div class="info-card" onclick="showToast('Quà sinh nhật đâu? 🎁')">
+                <strong>Ngày sinh:</strong> 03/02/2003
+            </div>
+            <div class="info-card" onclick="showToast('Chuyên gia chốt deal, tiền đè chết người 💸')">
+                <strong>Công ty:</strong> Techcombank 🏦
+            </div>
+            <div class="info-card" onclick="showToast('Gái NEU mãi đỉnhhh 🎓')">
+                <strong>Học vấn:</strong> Ngành Bảo Hiểm - Đại học Kinh tế Quốc dân (NEU)
+            </div>
+            <div class="info-card" onclick="showToast('Hội chị em bạn dì bất diệt 👯‍♀️')">
+                <strong>Cạ cứng:</strong> Trang tròn, Hoa lý
+            </div>
+            <div class="info-card" onclick="showToast('Gái độc thân đi Mỹ cho Tây nó thèm 💅')">
+                <strong>Tình trạng:</strong> Độc thân vui tính ✌️
+            </div>
+            <div class="info-card" style="background: #ffe5e5; border-color: #ff0000;" onclick="showToast('Chủ tịch hội sinh viên mà tui chê nha 🚩🚩🚩')">
+                <strong>Blacklist (Mập mờ cũ):</strong> Phạm Quang Việt Hoàng 🚩
+            </div>
+        </div>
+
+        <div id="games" class="tab-content">
+            <h2>Khu Vực Tiêu Tiền 💸</h2>
+            
+            <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap: wrap;">
+                <button onclick="generateUS()">🗽 Lịch trình đi Mỹ</button>
+                <button onclick="generateGossip()">🗣️ Drama hội chị em</button>
+            </div>
+            <div id="genResult" style="padding:15px; background:var(--bg-color); border: 2px dashed var(--accent); border-radius:15px; min-height:50px; font-weight:bold; margin-bottom:20px;">
+                Bấm nút để vũ trụ gửi tín hiệu...
+            </div>
+
+            <hr>
+            <h3>1. Game Né Thính Chủ Tịch 🏃‍♀️🚩</h3>
+            <p>Điều khiển Minh Mỡ (👱‍♀️) né những chiếc thính độc hại của Việt Hoàng (🚩). Ăn tiền (💸) để thêm điểm!</p>
+            <canvas id="gameCanvas" width="400" height="300"></canvas>
+            <div class="game-controls">
+                <button onclick="startGame()">Bắt đầu né thính</button>
+                <p style="font-weight: bold; margin-top: 10px;">Tài khoản Techcombank: <span id="gameScore" style="color:var(--accent);">0</span> VND</p>
+            </div>
+
+            <hr>
+            <h3>2. NEU & Techcombank Quiz 🧠</h3>
+            <div id="quizContainer">
+                <h4 id="qText">Câu 1: Minh Mỡ làm ở ngân hàng nào?</h4>
+                <div id="qOptions"></div>
+            </div>
+        </div>
+
+        <div id="chat" class="tab-content">
+            <h2>Chat với Phú Bà Minh Mỡ 💬</h2>
+            <p style="font-size:0.9em; margin-bottom:10px;">Lưu ý: Không nhắc tới Việt Hoàng kẻo bả tế sống 🚩</p>
+            <div class="chat-box" id="chatBox">
+                <div class="msg minh">Hello mấy cưng! Đang bận đếm tiền ở Techcombank, có chuyện gì nạp tiền rồi nói nha 💅💸</div>
+            </div>
+            <div class="input-group">
+                <input type="text" id="chatInput" placeholder="Nhập tin nhắn..." onkeypress="if(event.key === 'Enter') sendMessage()">
+                <button onclick="sendMessage()">Gửi 💸</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="tools-bar">
+        <div class="mood-box" id="moodTracker">
+            <button class="mood-btn" onclick="setMood('💅')">💅</button>
+            <button class="mood-btn" onclick="setMood('💸')">💸</button>
+            <button class="mood-btn" onclick="setMood('✈️')">✈️</button>
+            <button class="mood-btn" onclick="setMood('🙄')">🙄</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // --- GLOBAL & UI ---
+        const emojis = ['💸', '✨', '💅', '🇺🇸', '🗽', '🏦', '💖'];
+        let currentMood = localStorage.getItem('minh_mood') || '💅';
+        
+        document.addEventListener('click', (e) => {
+            if(e.target.tagName === 'BUTTON' || e.target.tagName === 'A') return;
+            const el = document.createElement('div');
+            el.className = 'click-effect';
+            el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            el.style.left = (e.clientX - 10) + 'px';
+            el.style.top = (e.clientY - 10) + 'px';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1000);
+        });
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // --- EASTER EGG (User Context) ---
+        let avatarClicks = 0;
+        document.getElementById('avatarBtn').addEventListener('click', () => {
+            avatarClicks++;
+            if(avatarClicks === 10) {
+                document.body.classList.toggle('dark-mode');
+                showToast('Hệ thống đã bị thao túng bởi Lam Pham (BabyBlue)! 😎💙');
+                avatarClicks = 0;
+            } else {
+                confetti({ particleCount: 30, spread: 60, origin: { y: 0.7 }, colors: ['#ffb3c1', '#c1121f'] });
+            }
+        });
+
+        // --- MOOD ---
+        function setMood(mood) {
+            currentMood = mood;
+            localStorage.setItem('minh_mood', mood);
+            document.querySelectorAll('.mood-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.innerText === mood);
+            });
+            showToast(`Mood hiện tại: ${mood}`);
+        }
+        setMood(currentMood);
+
+        // --- COUNTDOWN TO USA ---
+        function updateCountdown() {
+            const now = new Date();
+            let tripDate = new Date(now.getFullYear(), 11, 24); 
+            if (now.getTime() > tripDate.getTime()) tripDate.setFullYear(tripDate.getFullYear() + 1);
+            
+            const diff = tripDate - now;
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            
+            document.getElementById('usaCountdown').innerText = `Còn ${d} ngày nữa là qua Mỹ xài tiền đô! 🇺🇸✈️`;
+        }
+        setInterval(updateCountdown, 1000 * 60 * 60);
+        updateCountdown();
+
+        // --- GENERATORS ---
+        const usDestinations = ["Qua Times Square check-in sương sương 🗽", "Đi mua sắm càn quét thẻ tín dụng 💳", "Qua Mỹ để né drama Việt Hoàng 🏃‍♀️", "Ăn fast food cho chuẩn Minh Mỡ 🍔", "Bay đi tìm chân ái Tây lông 👱‍♂️"];
+        const gossips = ["Hôm nay Trang tròn lại rủ đi ăn... béo quá 😭", "Hoa lý bảo có quán cafe mới, đi không?", "Mới chốt được hợp đồng Bảo hiểm to vãi 💸", "Sếp Techcombank lại bắt chạy KPI 🙄", "Thấy ông Hoàng chủ tịch lại đi thả thính, chê! 🚩"];
+        
+        function generateUS() { document.getElementById('genResult').innerText = usDestinations[Math.floor(Math.random()*usDestinations.length)]; }
+        function generateGossip() { document.getElementById('genResult').innerText = gossips[Math.floor(Math.random()*gossips.length)]; }
+
+        // --- QUIZ ---
+        const quizData = [
+            { q: "Hội bạn thân của Minh Mỡ gồm những ai?", options: ["Trang tròn & Hoa lý", "Việt Hoàng & Trang tròn", "Chỉ mình ta với ta"], ans: 0, wrongMsg: "Sai! Chơi với Trang tròn & Hoa lý nha! 👯‍♀️" },
+            { q: "Nhắc tới Phạm Quang Việt Hoàng, Minh Mỡ sẽ...", options: ["Khóc lóc", "Chê 🙄🚩", "Quay lại"], ans: 1, wrongMsg: "Trời ơi bả chê nha, mập mờ cũ toxic! 🚩" }
+        ];
+        let currentQ = 0;
+
+        function renderQuiz() {
+            if(currentQ >= quizData.length) {
+                document.getElementById('quizContainer').innerHTML = `<h4>Duyệt! Cho 10 điểm làm thân với Phú Bà 💸</h4><button onclick="currentQ=0; renderQuiz()">Chơi lại</button>`;
+                return;
+            }
+            const q = quizData[currentQ];
+            document.getElementById('qText').innerText = q.q;
+            let html = '';
+            q.options.forEach((opt, idx) => {
+                html += `<button class="quiz-option" onclick="checkQuiz(${idx})">${opt}</button>`;
+            });
+            document.getElementById('qOptions').innerHTML = html;
+        }
+
+        function checkQuiz(idx) {
+            if(idx === quizData[currentQ].ans) {
+                showToast("Chuẩn quá! Thưởng 500k VND ảo 💸");
+                currentQ++;
+                renderQuiz();
+            } else {
+                showToast(quizData[currentQ].wrongMsg);
+            }
+        }
+        renderQuiz();
+
+        // --- GAME NÉ THÍNH ---
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let gameInterval, isGameRunning = false;
+        let player = { x: 180, y: 250, w: 40, h: 40 };
+        let obstacles = [];
+        let score = 0;
+
+        canvas.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            if(clickX < canvas.width / 2) player.x -= 30;
+            else player.x += 30;
+            player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'ArrowLeft') player.x = Math.max(0, player.x - 20);
+            if(e.key === 'ArrowRight') player.x = Math.min(canvas.width - player.w, player.x + 20);
+        });
+
+        function startGame() {
+            if(isGameRunning) return;
+            isGameRunning = true;
+            obstacles = [];
+            score = 0;
+            player.x = 180;
+            document.getElementById('gameScore').innerText = score;
+            gameLoop();
+        }
+
+        function gameLoop() {
+            if(!isGameRunning) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw player
+            ctx.font = "35px Arial";
+            ctx.fillText("👱‍♀️", player.x, player.y + 35);
+
+            // Obstacles & Money
+            if(Math.random() < 0.08) {
+                let isMoney = Math.random() > 0.7;
+                obstacles.push({ x: Math.random() * (canvas.width - 30), y: 0, type: isMoney ? '💸' : '🚩', isMoney });
+            }
+
+            for(let i = 0; i < obstacles.length; i++) {
+                let obs = obstacles[i];
+                obs.y += 3 + (score * 0.05); // speed increases slowly
+                ctx.fillText(obs.type, obs.x, obs.y + 30);
+
+                // Collision
+                if(obs.y + 30 > player.y && obs.y < player.y + player.h &&
+                   obs.x + 30 > player.x && obs.x < player.x + player.w) {
+                    
+                    if(obs.isMoney) {
+                        score += 500;
+                        document.getElementById('gameScore').innerText = score;
+                        obstacles.splice(i, 1);
+                        i--;
+                    } else {
+                        isGameRunning = false;
+                        showToast(`Trúng thính Việt Hoàng rồiii! Bay mất ${score} VND 😭🚩`);
+                        return;
+                    }
+                }
+            }
+
+            obstacles = obstacles.filter(obs => obs.y <= canvas.height);
+            requestAnimationFrame(gameLoop);
+        }
+
+        // --- AI CHAT ---
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if(!text) return;
+
+            addMessage(text, 'user');
+            input.value = '';
+
+            const typingId = 'typing-' + Date.now();
+            addMessage('Đang bấm điện thoại rep...', 'minh', typingId);
+
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text, mood: currentMood })
+                });
+                const data = await res.json();
+                
+                document.getElementById(typingId).remove();
+                if(data.reply) addMessage(data.reply, 'minh');
+                else addMessage('Lag quá sập server Techcombank ròi 😭', 'minh');
+            } catch(e) {
+                document.getElementById(typingId).remove();
+                addMessage('Đang kẹt xe không rep được 😤', 'minh');
+            }
+        }
+
+        function addMessage(text, sender, id = '') {
+            const box = document.getElementById('chatBox');
+            const div = document.createElement('div');
+            div.className = `msg ${sender}`;
+            if(id) div.id = id;
+            div.innerText = text;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+    </script>
+</body>
+</html>
