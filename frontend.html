@@ -26,6 +26,17 @@
             --accent: #ff8fa3;
         }
 
+        /* --- BỔ SUNG 9 THEME MỚI --- */
+        body.theme-winter { --bg-color: #e0f7fa; --text-color: #006064; --card-bg: rgba(255, 255, 255, 0.85); --primary: #b2ebf2; --secondary: #80deea; --accent: #00acc1; }
+        body.theme-ocean { --bg-color: #012a4a; --text-color: #a6e1fa; --card-bg: rgba(1, 79, 134, 0.85); --primary: #2a6f97; --secondary: #468faf; --accent: #89c2d9; }
+        body.theme-forest { --bg-color: #f1f8f5; --text-color: #081c15; --card-bg: rgba(255, 255, 255, 0.9); --primary: #b7e4c7; --secondary: #95d5b2; --accent: #1b4332; }
+        body.theme-sunset { --bg-color: #ffedda; --text-color: #d62828; --card-bg: rgba(255, 255, 255, 0.85); --primary: #ffb703; --secondary: #fb8500; --accent: #d62828; }
+        body.theme-cyberpunk { --bg-color: #0d0221; --text-color: #0ff4c6; --card-bg: rgba(36, 0, 70, 0.85); --primary: #ff007f; --secondary: #7b2cbf; --accent: #0ff4c6; }
+        body.theme-vintage { --bg-color: #fefae0; --text-color: #283618; --card-bg: rgba(250, 237, 205, 0.85); --primary: #e9edc9; --secondary: #ccd5ae; --accent: #bc6c25; }
+        body.theme-lavender { --bg-color: #f3e8ff; --text-color: #4c1d95; --card-bg: rgba(255, 255, 255, 0.85); --primary: #e9d5ff; --secondary: #d8b4fe; --accent: #7c3aed; }
+        body.theme-coffee { --bg-color: #efebe9; --text-color: #3e2723; --card-bg: rgba(215, 204, 200, 0.85); --primary: #bcaaa4; --secondary: #a1887f; --accent: #5d4037; }
+        body.theme-neon { --bg-color: #000000; --text-color: #39ff14; --card-bg: rgba(20, 20, 20, 0.85); --primary: #ea00d9; --secondary: #711c91; --accent: #0abdc6; }
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -310,6 +321,21 @@
             <button class="mood-btn" onclick="setMood('✈️')">✈️</button>
             <button class="mood-btn" onclick="setMood('🙄')">🙄</button>
         </div>
+        <div class="mood-box" id="themeTracker" style="padding: 5px; justify-content: center;">
+            <select id="themeSelector" onchange="changeTheme(this.value)" style="padding: 5px 10px; border-radius: 15px; border: 2px solid var(--primary); background: var(--card-bg); color: var(--text-color); outline: none; font-weight: bold; cursor: pointer; width: 100%;">
+                <option value="default">🌸 Mặc định</option>
+                <option value="dark-mode">🌙 Dark Mode</option>
+                <option value="theme-winter">❄️ Mùa đông</option>
+                <option value="theme-ocean">🌊 Đại dương</option>
+                <option value="theme-forest">🌲 Rừng rậm</option>
+                <option value="theme-sunset">🌅 Hoàng hôn</option>
+                <option value="theme-cyberpunk">🤖 Cyberpunk</option>
+                <option value="theme-vintage">🎞️ Cổ điển</option>
+                <option value="theme-lavender">💜 Oải hương</option>
+                <option value="theme-coffee">☕ Cà phê</option>
+                <option value="theme-neon">🚥 Neon</option>
+            </select>
+        </div>
     </div>
 
     <div class="toast" id="toast"></div>
@@ -320,7 +346,7 @@
         let currentMood = localStorage.getItem('minh_mood') || '💅';
         
         document.addEventListener('click', (e) => {
-            if(e.target.tagName === 'BUTTON' || e.target.tagName === 'A') return;
+            if(e.target.tagName === 'BUTTON' || e.target.tagName === 'A' || e.target.tagName === 'SELECT') return;
             const el = document.createElement('div');
             el.className = 'click-effect';
             el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
@@ -527,6 +553,24 @@
             div.innerText = text;
             box.appendChild(div);
             box.scrollTop = box.scrollHeight;
+        }
+
+        // --- THEME SELECTOR LÔ-GÍC BỔ SUNG ---
+        const themeList = ['dark-mode', 'theme-winter', 'theme-ocean', 'theme-forest', 'theme-sunset', 'theme-cyberpunk', 'theme-vintage', 'theme-lavender', 'theme-coffee', 'theme-neon'];
+        function changeTheme(theme) {
+            themeList.forEach(t => document.body.classList.remove(t));
+            if (theme !== 'default') {
+                document.body.classList.add(theme);
+            }
+            localStorage.setItem('minh_theme', theme);
+            showToast('Đã thay đổi giao diện! ✨');
+        }
+
+        // Khôi phục theme khi load lại trang
+        const savedTheme = localStorage.getItem('minh_theme');
+        if (savedTheme) {
+            document.getElementById('themeSelector').value = savedTheme;
+            changeTheme(savedTheme);
         }
     </script>
 </body>
